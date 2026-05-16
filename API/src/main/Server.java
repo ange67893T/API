@@ -11,27 +11,40 @@ public class Server {
 
     public static void main(String[] args) throws Exception {
 
-        HttpServer server = HttpServer.create(new InetSocketAddress(8080), 0);
+        int port = Integer.parseInt(System.getenv().getOrDefault("PORT", "8081"));
 
-        server.createContext("/comptes", new Handler());
+        HttpServer server = HttpServer.create(new InetSocketAddress(port), 0);
 
+        server.createContext("/", new Handler());
+
+        server.setExecutor(null);
         server.start();
 
-        System.out.println("Serveur démarré sur http://localhost:8080/comptes");
+        System.out.println("Serveur lancé sur le port " + port);
     }
 
     static class Handler implements HttpHandler {
+
+        @Override
         public void handle(HttpExchange exchange) throws IOException {
 
-            String response = """
-                [
-                  {"id":1,"nom":"Brenda","solde":13000},
-                  {"id":2,"nom":"Jean","solde":4000}
-                ]
-            """;
+            String response =
+                    "[\n" +
+                    "  {\n" +
+                    "    \"id\": 1,\n" +
+                    "    \"nom\": \"Brenda\",\n" +
+                    "    \"solde\": 13000\n" +
+                    "  },\n" +
+                    "  {\n" +
+                    "    \"id\": 2,\n" +
+                    "    \"nom\": \"Jean\",\n" +
+                    "    \"solde\": 4000\n" +
+                    "  }\n" +
+                    "]";
 
             exchange.getResponseHeaders().add("Content-Type", "application/json");
-            exchange.sendResponseHeaders(200, response.length());
+
+            exchange.sendResponseHeaders(200, response.getBytes().length);
 
             OutputStream os = exchange.getResponseBody();
             os.write(response.getBytes());

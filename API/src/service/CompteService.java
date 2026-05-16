@@ -1,8 +1,8 @@
 package service;
 
 import dao.CompteDAO;
-import model.Compte;
 import java.util.List;
+import model.Compte;
 
 public class CompteService {
 
